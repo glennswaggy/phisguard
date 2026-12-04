@@ -15,7 +15,12 @@ const MIME_TYPES = {
 };
 
 function safeFilePath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0]);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split('?')[0]);
+  } catch {
+    return null; // malformed percent-encoding; fall back to the app shell
+  }
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const candidate = path.resolve(PUBLIC_DIR, relative);
   return candidate.startsWith(PUBLIC_DIR + path.sep) ? candidate : null;
@@ -23,9 +28,13 @@ function safeFilePath(urlPath) {
 
 const server = http.createServer((req, res) => {
   const requested = safeFilePath(req.url || '/');
-  const filePath = requested && fs.existsSync(requested) && fs.statSync(requested).isFile()
-    ? requested
-    : path.join(PUBLIC_DIR, 'index.html');
+  let isFile = false;
+  try {
+    isFile = Boolean(requested) && fs.statSync(requested).isFile();
+  } catch {
+    isFile = false;
+  }
+  const filePath = isFile ? requested : path.join(PUBLIC_DIR, 'index.html');
 
   fs.readFile(filePath, (error, data) => {
     if (error) {

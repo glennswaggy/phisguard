@@ -12,6 +12,11 @@
 
 * { box-sizing: border-box; }
 
+/* Component display rules (e.g. .empty-result { display: flex }) must not override [hidden]. */
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
 html { scroll-behavior: smooth; }
 
 body {
@@ -281,7 +286,7 @@ h1 .accent { color: var(--teal); }
   outline: none;
 }
 .analyzer-form textarea::placeholder { color: #7b858e; }
-.analyzer-form textarea:focus { border-color: #78bdb9; box-shadow: 0 0 0 3px rgba(18,155,160,.06); }
+.analyzer-form textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(18,155,160,.18); }
 
 .input-meta {
   height: 54px;
@@ -289,12 +294,13 @@ h1 .accent { color: var(--teal); }
   align-items: start;
   justify-content: space-between;
   padding-top: 11px;
-  color: #7e92b0;
-  font-size: 10px;
+  color: #5f7088;
+  font-size: 11px;
 }
 .input-meta b { font-weight: 500; }
-.keyboard-hint { color: #718198; }
-kbd { display: inline-grid; width: 20px; height: 20px; place-items: center; margin-left: 4px; border: 1px solid #dce3e5; background: #f8faf9; color: #8795a3; font: 10px var(--sans); }
+.keyboard-hint { color: #5f7088; }
+kbd { display: inline-grid; min-width: 22px; height: 20px; padding: 0 5px; place-items: center; margin: 0 2px; border: 1px solid #d3dcdf; border-radius: 3px; background: #f8faf9; color: #4f6072; font: 600 10px var(--sans); }
+@media (hover: none) { .keyboard-hint { display: none; } }
 
 .form-actions { display: flex; align-items: center; gap: 22px; }
 .analyze-button {
@@ -308,14 +314,14 @@ kbd { display: inline-grid; width: 20px; height: 20px; place-items: center; marg
 }
 .analyze-button span { margin-left: 20px; color: var(--signal); font-size: 16px; }
 .clear-button { border: 0; background: transparent; color: #637384; font: 600 12px var(--sans); cursor: pointer; }
-.local-note { display: flex; align-items: center; gap: 8px; margin: 27px 0 0; color: #75879b; font-size: 10.5px; }
+.local-note { display: flex; align-items: center; gap: 8px; margin: 27px 0 0; color: #5f7088; font-size: 11.5px; }
 .local-note span { width: 5px; height: 5px; border-radius: 50%; background: #30aaa8; }
 
 .result-panel { position: relative; padding: 48px 44px 38px; }
 .empty-result { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 0 36px 8px; }
 .empty-result h3 { margin: 0 0 12px; font: 800 29px/1.1 var(--serif); letter-spacing: -1.5px; }
 .empty-result > p:not(.teal-label) { max-width: 390px; margin: 0; color: #647991; font-size: 14px; line-height: 1.7; }
-.empty-result small { position: absolute; right: 32px; bottom: 19px; color: #9ba9b5; font-size: 8.5px; letter-spacing: 1.3px; }
+.empty-result small { position: absolute; right: 32px; bottom: 19px; color: #7d8d9a; font-size: 9.5px; letter-spacing: 1.3px; }
 
 .signal-orbit {
   position: relative;
@@ -344,10 +350,20 @@ kbd { display: inline-grid; width: 20px; height: 20px; place-items: center; marg
 .score strong { color: var(--ink); font: 800 42px var(--serif); }
 .score span { font-size: 12px; }
 .risk-meter { height: 5px; margin: 28px 0; background: #e7edef; }
-.risk-meter span { display: block; width: 0; height: 100%; background: var(--teal); transition: width .5s ease; }
+.risk-meter span { display: block; width: 0; height: 100%; background: var(--level-color, var(--teal)); transition: width .5s ease, background-color .3s ease; }
 .populated-result h4 { margin: 22px 0 8px; font-size: 12px; }
-.populated-result ul { margin: 0; padding-left: 18px; color: #66758a; font-size: 13px; line-height: 1.8; }
-.populated-result > p { color: #66758a; font-size: 13px; line-height: 1.7; }
+.populated-result ul { margin: 0; padding-left: 18px; color: #55657a; font-size: 13.5px; line-height: 1.8; }
+.populated-result > p { color: #55657a; font-size: 13.5px; line-height: 1.7; }
+
+/* Risk semantics: coral = high, amber = needs a look / possible, mint = low. */
+.result-panel[data-level="high"] { --level-color: #df6e72; --level-text: #c2484d; }
+.result-panel[data-level="medium"] { --level-color: #e0a63e; --level-text: #a0761f; }
+.result-panel[data-level="possible"] { --level-color: #e9c57a; --level-text: #94701f; }
+.result-panel[data-level="low"] { --level-color: #3bb695; --level-text: #1d8a6e; }
+.result-panel[data-level] { box-shadow: inset 0 3px 0 var(--level-color); }
+.result-panel[data-level] #severity { color: var(--level-text); }
+.populated-result { animation: reveal .35s ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .samples-section { background: #f4f6f7; padding-top: 55px; }
 .samples-heading { max-width: 1296px; margin: 0 auto 30px; }
@@ -368,12 +384,14 @@ kbd { display: inline-grid; width: 20px; height: 20px; place-items: center; marg
 .sample-card.high { border-top-color: #df6e72; }
 .sample-card.medium { border-top-color: #d9ae54; }
 .sample-card.low { border-top-color: #55b8a9; }
-.case-label { display: flex; justify-content: space-between; margin-bottom: 22px; color: #df6e72; font-size: 8.5px; font-weight: 800; letter-spacing: 1.2px; }
-.medium .case-label { color: #bd963e; }
+.sample-card { transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.sample-card:hover { box-shadow: 0 6px 18px rgba(17,24,47,.07); transform: translateY(-1px); }
+.case-label { display: flex; justify-content: space-between; margin-bottom: 22px; color: #c8545a; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; }
+.medium .case-label { color: #a0761f; }
 .low .case-label { color: #168e99; }
 .case-label i { color: #6a7c8e; font-size: 14px; font-style: normal; }
 .sample-card strong { display: block; margin-bottom: 10px; font-size: 15px; }
-.sample-card small { color: #718198; font-size: 11px; }
+.sample-card small { color: #5f7088; font-size: 12px; }
 
 .method-section { background: #f4f6f7; padding-top: 20px; }
 .method-grid { max-width: 1296px; margin: 0 auto 64px; display: grid; grid-template-columns: 50% 50%; }
@@ -432,4 +450,6 @@ kbd { display: inline-grid; width: 20px; height: 20px; place-items: center; marg
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .risk-meter span { transition: none; }
+  .populated-result { animation: none; }
+  .sample-card, .sample-card:hover { transition: none; transform: none; }
 }

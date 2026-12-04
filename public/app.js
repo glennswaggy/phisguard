@@ -7,6 +7,16 @@ const scoreElement = document.querySelector("#score");
 const riskFill = document.querySelector("#risk-fill");
 const reasons = document.querySelector("#reasons");
 const nextStep = document.querySelector("#next-step");
+const resultPanel = document.querySelector("#result-panel");
+const riskMeter = document.querySelector(".risk-meter");
+const charCount = document.querySelector("#char-count");
+const clearContent = document.querySelector("#clear-content");
+const MAX_LENGTH = Number(content.maxLength) || 500;
+
+function setContent(value) {
+  content.value = value.slice(0, MAX_LENGTH);
+  charCount.textContent = String(content.value.length);
+}
 
 const samples = {
   urgent: "URGENT: Your account is suspended. Pay the overdue invoice of $480 now or lose access in 30 minutes: http://secure-payment-check.example/verify",
@@ -17,25 +27,25 @@ const samples = {
 
 document.querySelectorAll("[data-sample]").forEach((button) => {
   button.addEventListener("click", () => {
-    content.value = samples[button.dataset.sample];
-    charCount.textContent = String(content.value.length);
-    content.focus();
+    setContent(samples[button.dataset.sample]);
+    form.requestSubmit();
     document.querySelector("#analyzer").scrollIntoView({ behavior: "smooth" });
   });
 });
-
-const charCount = document.querySelector("#char-count");
-const clearContent = document.querySelector("#clear-content");
 
 content.addEventListener("input", () => {
   charCount.textContent = String(content.value.length);
 });
 
-clearContent.addEventListener("click", () => {
-  content.value = "";
-  charCount.textContent = "0";
+function showEmptyState() {
   emptyResult.hidden = false;
   populatedResult.hidden = true;
+  delete resultPanel.dataset.level;
+}
+
+clearContent.addEventListener("click", () => {
+  setContent("");
+  showEmptyState();
   content.focus();
 });
 
@@ -70,15 +80,17 @@ function analyze(text) {
 
   score = Math.min(100, score);
   let label = "Low concern";
-  if (score >= 70) label = "High concern";
-  else if (score >= 40) label = "Needs a look";
-  else if (score > 0) label = "Possible concern";
+  let level = "low";
+  if (score >= 70) { label = "High concern"; level = "high"; }
+  else if (score >= 40) { label = "Needs a look"; level = "medium"; }
+  else if (score > 0) { label = "Possible concern"; level = "possible"; }
 
   if (!found.length) found.push("No strong heuristic signals were detected");
 
   return {
     score,
     label,
+    level,
     reasons: found,
     nextStep: score >= 40
       ? "Do not open links or share information. Verify through a known, official channel before responding."
@@ -91,6 +103,7 @@ form.addEventListener("submit", (event) => {
   const text = content.value.trim();
 
   if (!text) {
+    showEmptyState();
     content.focus();
     return;
   }
@@ -98,9 +111,12 @@ form.addEventListener("submit", (event) => {
   const result = analyze(text);
   emptyResult.hidden = true;
   populatedResult.hidden = false;
+  resultPanel.dataset.level = result.level;
   severity.textContent = result.label;
   scoreElement.textContent = String(result.score);
   riskFill.style.width = `${result.score}%`;
+  riskMeter.setAttribute("aria-valuenow", String(result.score));
+  riskMeter.setAttribute("aria-valuetext", `${result.score} out of 100, ${result.label}`);
   reasons.replaceChildren(
     ...result.reasons.map((reason) => {
       const item = document.createElement("li");
@@ -109,11 +125,20 @@ form.addEventListener("submit", (event) => {
     })
   );
   nextStep.textContent = result.nextStep;
+
+  // On the stacked (mobile) layout the readout sits below the form; bring it into view.
+  const rect = resultPanel.getBoundingClientRect();
+  if (rect.top > window.innerHeight || rect.bottom < 0) {
+    resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 const sharedContent = new URLSearchParams(window.location.search).get("content");
 if (sharedContent !== null) {
-  content.value = sharedContent;
-  charCount.textContent = String(content.value.length);
+  setContent(sharedContent);
   form.requestSubmit();
+}
+
+if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  document.querySelector("#mod-key").textContent = "Ctrl";
 }
