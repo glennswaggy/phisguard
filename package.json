@@ -1,0 +1,9 @@
+{
+  "name": "phisguard-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first heuristic phishing detector.",
+  "scripts": {
+    "start": "node js/server.js"
+  }
+}

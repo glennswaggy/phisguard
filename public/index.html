@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f8" />
+    <title>PhishGuard - Pause. Inspect. Decide.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="PhishGuard home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M18 3.25 29.25 8v8.1c0 7.25-4.55 12.9-11.25 16.65C11.3 28.95 6.75 23.35 6.75 16.1V8L18 3.25Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="m12.4 18.2 3.65 3.65 7.7-8.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span><strong>phish</strong><b>guard</b></span>
+      </a>
+      <div class="privacy-badge"><span></span> LOCAL ANALYSIS ONLY</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <p class="eyebrow"><span></span> SUSPICIOUS CONTENT, SECOND OPINION</p>
+            <h1 id="hero-title">
+              <span>Pause.</span>
+              <span class="accent">Inspect.</span>
+              <span>Decide.</span>
+            </h1>
+            <p class="intro">A calm, explainable check for the links and messages that make you hesitate.</p>
+            <div class="browser-note">
+              <span class="bolt" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="M11.2 2.5 4.8 11h4.8l-.8 6.5 6.4-9h-4.8l.8-6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </span>
+              <strong>Nothing leaves this browser.</strong>
+            </div>
+          </div>
+
+          <aside class="signal-card" aria-label="How PhishGuard works">
+            <div class="signal-line" aria-hidden="true"><span></span></div>
+            <div class="signal-copy">
+              <p class="step">01 / 03</p>
+              <h2>Read the signal,<br />not just the verdict.</h2>
+              <p>PhishGuard looks for familiar pressure tactics and suspicious link patterns, then shows its working.</p>
+              <a href="#analyzer" class="how-link">How it works <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="analyzer-section" id="analyzer">
+        <div class="number-rule">
+          <strong>01</strong><span></span><b>ANALYZER</b>
+        </div>
+        <div class="desk">
+          <form class="analyzer-form" id="analyzer-form">
+            <div class="form-heading">
+              <div>
+                <p class="teal-label">DROP A LINK, MESSAGE, OR EMAIL</p>
+                <h2>What made you pause?</h2>
+              </div>
+              <span class="private-pill"><i aria-hidden="true">⌁</i> Private by design</span>
+            </div>
+
+            <textarea id="content" name="content" maxlength="500" rows="10" placeholder="Paste suspicious content here..." aria-label="Suspicious content"></textarea>
+            <div class="input-meta">
+              <span><b id="char-count">0</b> / 500</span>
+              <span class="keyboard-hint"><kbd>+</kbd><kbd>⌘</kbd> to analyze</span>
+            </div>
+            <div class="form-actions">
+              <button class="analyze-button" type="submit">Analyze content <span aria-hidden="true">↗</span></button>
+              <button class="clear-button" type="button" id="clear-content">Clear</button>
+            </div>
+            <p class="local-note"><span></span>Runs locally in your browser. No account. No upload.</p>
+          </form>
+
+          <aside class="result-panel" id="result-panel" aria-live="polite">
+            <div class="empty-result">
+              <div class="signal-orbit" aria-hidden="true">
+                <span class="orbit-dot dot-one"></span>
+                <span class="orbit-dot dot-two"></span>
+                <span class="orbit-dot dot-three"></span>
+                <i></i>
+              </div>
+              <p class="teal-label">YOUR READOUT</p>
+              <h3>Waiting for a signal</h3>
+              <p>Paste something suspicious on the left. We’ll break down the clues without pretending certainty.</p>
+              <small>PHISHGUARD / READOUT</small>
+            </div>
+            <div class="populated-result" hidden>
+              <div class="result-top">
+                <div>
+                  <p class="teal-label">HEURISTIC RESULT</p>
+                  <h3 id="severity">Needs a look</h3>
+                </div>
+                <div class="score"><strong id="score">50</strong><span>/100</span></div>
+              </div>
+              <div class="risk-meter" aria-label="Risk score"><span id="risk-fill"></span></div>
+              <h4>Why it flagged</h4>
+              <ul id="reasons"></ul>
+              <h4>What to do</h4>
+              <p id="next-step"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="samples-section" id="samples">
+        <div class="number-rule">
+          <strong>02</strong><span></span><b>TRY A SAMPLE</b>
+          <em>3 CASE FILES</em>
+        </div>
+        <div class="samples-heading">
+          <h2>See the detector think</h2>
+          <p>Use a sample if you want to get oriented. Nothing is sent anywhere.</p>
+        </div>
+        <div class="sample-grid">
+          <button class="sample-card high" type="button" data-sample="urgent">
+            <span class="case-label">HIGH RISK <i>↗</i></span>
+            <strong>“Action required: verify your account”</strong>
+            <small>Urgent access request with a lookalike login link...</small>
+          </button>
+          <button class="sample-card medium" type="button" data-sample="delivery">
+            <span class="case-label">NEEDS A LOOK <i>↗</i></span>
+            <strong>“Your delivery is waiting”</strong>
+            <small>A shortened link and request for a small fee...</small>
+          </button>
+          <button class="sample-card low" type="button" data-sample="project">
+            <span class="case-label">LOW SIGNAL <i>↗</i></span>
+            <strong>“Project notes - Tuesday”</strong>
+            <small>A familiar note with no links, pressure, or ask...</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="method-section" id="method">
+        <div class="number-rule">
+          <strong>03</strong><span></span><b>METHOD NOTES</b>
+        </div>
+        <div class="method-grid">
+          <div>
+            <p class="teal-label">A USEFUL SECOND OPINION</p>
+            <h2>The result is a signal,<br><span>not a verdict.</span></h2>
+          </div>
+          <div class="method-copy">
+            <p>Phishing is designed to feel like a rush. This tool creates a small pause by checking for patterns that show up often in deceptive messages: urgency, credential requests, unusual addresses, shortened links, and payment pressure.</p>
+            <p>It cannot know the sender’s intent or guarantee that a message is safe. When something matters, verify it through a known website or contact method you trust.</p>
+          </div>
+        </div>
+        <div class="method-steps">
+          <article><strong>01</strong><div><h3>Spot pressure</h3><p>Urgency and consequences are common social-engineering levers.</p></div></article>
+          <article><strong>02</strong><div><h3>Inspect the route</h3><p>Lookalike domains, shorteners, and raw IPs deserve a closer look.</p></div></article>
+          <article><strong>03</strong><div><h3>Choose a safe next step</h3><p>Don’t use the message’s link or phone number to verify it.</p></div></article>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
